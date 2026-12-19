@@ -2,214 +2,818 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Congratulations</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Create Your Own Style</title>
+<!-- Open Graph / WhatsApp & Instagram Link Preview -->
+<meta property="og:title" content="I am Happy for you! ✨" />
+<meta property="og:description" content="Tap to open your animated card." />
+<meta property="og:image" content="https://sraftori.github.io/CreateYourOwnStyle/preview.png" />
+<meta property="og:url" content="https://sraftori.github.io/CreateYourOwnStyle/" />
+<meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { margin: 0; background: #0a0a0f; overflow: hidden; font-family: monospace; color: #fff; }
-    canvas { display: block; }
-    .msg { position: fixed; width: 100%; text-align: center; font-size: 18px; letter-spacing: 2px; opacity: 0; animation: fade 2s forwards; padding: 0 12px; box-sizing: border-box; }
-    #top { top: 8%; }
-    #bot { bottom: 10%; animation-delay: 1.5s; }
-    @keyframes fade { to { opacity: 0.9; } }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    #openBtn {
-      position: fixed; bottom: 16px; right: 16px;
-      background: rgba(255, 255, 255, 0.08); color: #ccc;
-      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px;
-      padding: 8px 12px; font-family: monospace; font-size: 12px; cursor: pointer;
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #08080c;
+      font-family: 'Outfit', sans-serif;
+      color: #ffffff;
+      user-select: none;
     }
-    #openBtn:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
 
-    #modal {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      justify-content: center; align-items: center;
+    canvas#scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      cursor: crosshair;
     }
-    #modal.show { display: flex; }
-    .box {
-      background: #14141c; border: 1px solid #2c2c3a; border-radius: 10px;
-      padding: 20px; width: 290px; display: flex; flex-direction: column; gap: 10px;
+
+    /* Top & Bottom Message Styling */
+    .message-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(1.5rem, 6vh, 3.5rem) 1.25rem clamp(4.5rem, 9vh, 5.5rem);
     }
-    .box h3 { margin: 0 0 4px; font-size: 15px; }
-    .box label { font-size: 12px; color: #aaa; display: flex; flex-direction: column; gap: 4px; }
-    .box input, .box select {
-      background: #0a0a0f; color: #fff; border: 1px solid #333;
-      border-radius: 5px; padding: 8px; font-family: monospace;
+
+    .greeting-text {
+      font-size: clamp(1.15rem, 3.6vw, 1.85rem);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-align: center;
+      max-width: 92vw;
+      color: #ffffff;
+      opacity: 0;
+      animation: fadeUp 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: text-shadow 0.4s ease, color 0.4s ease;
     }
-    .actions { display: flex; gap: 8px; margin-top: 6px; }
-    .actions button {
-      flex: 1; padding: 8px; border: none; border-radius: 5px;
-      font-family: monospace; cursor: pointer; font-weight: bold;
+
+    #botMsg {
+      animation-delay: 0.9s;
     }
-    #applyBtn { background: #ff4d6d; color: #fff; }
-    #closeBtn { background: #2c2c3a; color: #ccc; }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 0.95;
+        transform: translateY(0);
+      }
+    }
+
+    /* Modal transitions */
+    #modalBackdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #modalBackdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #modalCard {
+      transform: scale(0.95) translateY(12px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #modalBackdrop.open #modalCard {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Custom color input styling */
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch {
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 9999px;
+    }
   </style>
 </head>
 <body>
-  <div id="top" class="msg">I am Happy for you!</div>
-  <canvas id="c"></canvas>
-  <div id="bot" class="msg">Congratulations!</div>
+  <!-- Full-screen Interactive Canvas -->
+  <canvas id="scene"></canvas>
 
-  <button id="openBtn">Customize</button>
+  <!-- Top & Bottom Greeting Messages -->
+  <div class="message-overlay">
+    <div id="topMsg" class="greeting-text"></div>
+    <div id="botMsg" class="greeting-text"></div>
+  </div>
 
-  <div id="modal">
-    <div class="box">
-      <h3>Customize</h3>
-      <label>Top Message <input id="inTop" maxlength="50" /></label>
-      <label>Bottom Message <input id="inBot" maxlength="50" /></label>
-      <label>Shape
-        <select id="inShape">
-          <option value="heart">Heart</option>
-          <option value="star">Star</option>
-          <option value="moon">Crescent Moon</option>
-          <option value="flower">Flower</option>
-          <option value="infinity">Infinity</option>
-          <option value="diamond">Diamond</option>
-        </select>
-      </label>
-      <label>Symbol <input id="inSym" maxlength="2" /></label>
-      <label>Color
-        <select id="inColor">
-          <option value="pink">Pink / Red</option>
-          <option value="gold">Gold</option>
-          <option value="cyan">Cyan</option>
-          <option value="green">Green</option>
-          <option value="purple">Purple</option>
-        </select>
-      </label>
-      <div class="actions">
-        <button id="applyBtn">Apply</button>
-        <button id="closeBtn">Close</button>
+  <!-- Floating Glassmorphism Customize Button -->
+  <button
+    id="openBtn"
+    type="button"
+    class="fixed bottom-5 right-5 z-10 flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white/90 hover:text-white text-sm font-medium tracking-wide border border-white/15 backdrop-blur-md shadow-lg transition-all duration-200 cursor-pointer"
+  >
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+    </svg>
+    <span>Customize</span>
+  </button>
+
+  <!-- Dark Glassmorphic Customization Modal -->
+  <div
+    id="modalBackdrop"
+    class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div
+      id="modalCard"
+      class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-[#12121a]/95 border border-white/15 p-5 sm:p-6 shadow-2xl text-white"
+    >
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="modalTitle" class="text-lg font-semibold tracking-wide text-white">Create Your Own Style</h2>
+        <button
+          id="closeXBtn"
+          type="button"
+          aria-label="Close"
+          class="p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- One-Click Presets -->
+      <div class="mb-4">
+        <span class="block text-xs font-medium uppercase tracking-wider text-white/50 mb-2">Quick Presets</span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" data-preset="congrats" class="preset-btn px-2.5 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/15 border border-white/10 transition-all cursor-pointer">
+            ♥ Congrats
+          </button>
+          <button type="button" data-preset="ramadan" class="preset-btn px-2.5 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/15 border border-white/10 transition-all cursor-pointer">
+            ✦ Ramadan
+          </button>
+          <button type="button" data-preset="love" class="preset-btn px-2.5 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/15 border border-white/10 transition-all cursor-pointer">
+            ∞ Love
+          </button>
+          <button type="button" data-preset="birthday" class="preset-btn px-2.5 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/15 border border-white/10 transition-all cursor-pointer">
+            ★ Birthday
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Inputs -->
+      <div class="space-y-3.5">
+        <div>
+          <label for="inTop" class="block text-xs font-medium text-white/65 mb-1">Top Message</label>
+          <input
+            id="inTop"
+            type="text"
+            maxlength="60"
+            placeholder="I am Happy for you!"
+            class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white placeholder-white/30 focus:outline-none focus:border-white/40 transition-colors"
+          />
+        </div>
+
+        <div>
+          <label for="inBot" class="block text-xs font-medium text-white/65 mb-1">Bottom Message</label>
+          <input
+            id="inBot"
+            type="text"
+            maxlength="60"
+            placeholder="Congratulations!"
+            class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white placeholder-white/30 focus:outline-none focus:border-white/40 transition-colors"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inShape" class="block text-xs font-medium text-white/65 mb-1">Shape</label>
+            <select
+              id="inShape"
+              class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm text-white focus:outline-none focus:border-white/40 transition-colors cursor-pointer"
+            >
+              <option value="heart">Heart</option>
+              <option value="star">Star</option>
+              <option value="moon">Crescent Moon</option>
+              <option value="flower">Flower</option>
+              <option value="infinity">Infinity</option>
+              <option value="diamond">Diamond</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="inSym" class="block text-xs font-medium text-white/65 mb-1">Symbol</label>
+            <input
+              id="inSym"
+              type="text"
+              maxlength="2"
+              placeholder="♥"
+              class="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 text-sm text-white text-center focus:outline-none focus:border-white/40 transition-colors"
+            />
+          </div>
+        </div>
+
+        <!-- Quick-Pick Symbols -->
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-xs text-white/50">Pick:</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-sym="♥" class="sym-btn w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-sm transition-colors cursor-pointer">♥</button>
+            <button type="button" data-sym="✦" class="sym-btn w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-sm transition-colors cursor-pointer">✦</button>
+            <button type="button" data-sym="★" class="sym-btn w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-sm transition-colors cursor-pointer">★</button>
+            <button type="button" data-sym="~" class="sym-btn w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-sm transition-colors cursor-pointer">~</button>
+            <button type="button" data-sym="✿" class="sym-btn w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-sm transition-colors cursor-pointer">✿</button>
+            <button type="button" data-sym="❖" class="sym-btn w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-sm transition-colors cursor-pointer">❖</button>
+          </div>
+        </div>
+
+        <!-- Color Swatches + Custom Color Picker -->
+        <div>
+          <span class="block text-xs font-medium text-white/65 mb-2">Color</span>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <button type="button" data-color="#ff4d6d" title="Pink" class="color-swatch w-7 h-7 rounded-full border-2 border-white/25 transition-transform hover:scale-110 cursor-pointer" style="background:#ff4d6d;"></button>
+              <button type="button" data-color="#ffd264" title="Gold" class="color-swatch w-7 h-7 rounded-full border-2 border-white/25 transition-transform hover:scale-110 cursor-pointer" style="background:#ffd264;"></button>
+              <button type="button" data-color="#00e5ff" title="Cyan" class="color-swatch w-7 h-7 rounded-full border-2 border-white/25 transition-transform hover:scale-110 cursor-pointer" style="background:#00e5ff;"></button>
+              <button type="button" data-color="#4ade80" title="Green" class="color-swatch w-7 h-7 rounded-full border-2 border-white/25 transition-transform hover:scale-110 cursor-pointer" style="background:#4ade80;"></button>
+              <button type="button" data-color="#c084fc" title="Purple" class="color-swatch w-7 h-7 rounded-full border-2 border-white/25 transition-transform hover:scale-110 cursor-pointer" style="background:#c084fc;"></button>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-white/60 cursor-pointer">
+              <span>Custom</span>
+              <input id="inColor" type="color" value="#ff4d6d" class="w-8 h-8 rounded-full" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-3 gap-2.5 mt-6">
+        <button
+          id="applyBtn"
+          type="button"
+          class="py-2.5 px-3 rounded-xl text-sm font-semibold text-white shadow-lg transition-all active:scale-95 cursor-pointer"
+          style="background: #ff4d6d;"
+        >
+          Apply
+        </button>
+        <button
+          id="copyBtn"
+          type="button"
+          class="py-2.5 px-3 rounded-xl text-sm font-medium text-white bg-white/10 hover:bg-white/20 border border-white/15 transition-all active:scale-95 cursor-pointer"
+        >
+          Copy Link
+        </button>
+        <button
+          id="closeBtn"
+          type="button"
+          class="py-2.5 px-3 rounded-xl text-sm font-medium text-white/75 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-all active:scale-95 cursor-pointer"
+        >
+          Close
+        </button>
       </div>
     </div>
   </div>
 
   <script>
-    const colors = {
-      pink: "255, 77, 109",
-      gold: "255, 210, 100",
-      cyan: "0, 229, 255",
-      green: "74, 222, 128",
-      purple: "192, 132, 252"
-    };
+    (function () {
+      // --- DOM References ---
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      const topMsgEl = document.getElementById('topMsg');
+      const botMsgEl = document.getElementById('botMsg');
+      const openBtn = document.getElementById('openBtn');
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const closeBtn = document.getElementById('closeBtn');
+      const closeXBtn = document.getElementById('closeXBtn');
+      const applyBtn = document.getElementById('applyBtn');
+      const copyBtn = document.getElementById('copyBtn');
 
-    const shapes = {
-      heart: (x, y) => {
-        const a = x * x + y * y - 1;
-        return a * a * a - x * x * y * y * y <= 0;
-      },
-      star: (x, y) => {
-        const r = Math.hypot(x, y), a = Math.atan2(y, x);
-        return r <= 0.8 + 0.45 * Math.cos(5 * (a - Math.PI / 2));
-      },
-      moon: (x, y) => x * x + y * y <= 1.25 && (x - 0.45) ** 2 + (y - 0.15) ** 2 >= 0.9,
-      flower: (x, y) => {
-        const r = Math.hypot(x, y), a = Math.atan2(y, x);
-        return r <= 0.35 + 0.85 * Math.abs(Math.cos(3 * a));
-      },
-      infinity: (x, y) => {
-        const r2 = x * x + y * y;
-        return r2 * r2 <= 2.1 * (x * x - y * y);
-      },
-      diamond: (x, y) => Math.abs(x) + Math.abs(y) <= 1.15
-    };
+      const inTop = document.getElementById('inTop');
+      const inBot = document.getElementById('inBot');
+      const inShape = document.getElementById('inShape');
+      const inSym = document.getElementById('inSym');
+      const inColor = document.getElementById('inColor');
 
-    // Current state
-    let currentShape = "heart";
-    let currentSym = "♥";
-    let currentColor = "pink";
-    let rgb = colors[currentColor];
+      // --- Presets ---
+      const PRESETS = {
+        congrats: {
+          top: 'I am Happy for you!',
+          bot: 'Congratulations!',
+          shape: 'heart',
+          sym: '♥',
+          color: '#ff4d6d'
+        },
+        ramadan: {
+          top: 'Hello, Just wanted you to see this!',
+          bot: 'Ramadan Kareem!',
+          shape: 'moon',
+          sym: '✦',
+          color: '#ffd264'
+        },
+        love: {
+          top: 'Always & Forever',
+          bot: 'Thinking of you',
+          shape: 'infinity',
+          sym: '♥',
+          color: '#ff2a55'
+        },
+        birthday: {
+          top: 'Make a Wish!',
+          bot: 'Happy Birthday!',
+          shape: 'star',
+          sym: '★',
+          color: '#00e5ff'
+        }
+      };
 
-    const c = document.getElementById("c"), ctx = c.getContext("2d");
-    const w = c.width = innerWidth, h = c.height = innerHeight;
-    const scale = Math.min(w, h) * 0.22;
-    const pointer = { x: -999, y: -999 };
-    onmousemove = e => { pointer.x = e.clientX; pointer.y = e.clientY; };
-    ontouchmove = e => { pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; };
+      // --- Mathematical Shape Equations ---
+      const SHAPES = {
+        heart: (x, y) => {
+          const a = x * x + y * y - 1;
+          return a * a * a - x * x * y * y * y <= 0;
+        },
+        star: (x, y) => {
+          const r = Math.hypot(x, y);
+          const a = Math.atan2(y, x);
+          return r <= 0.8 + 0.45 * Math.cos(5 * (a - Math.PI / 2));
+        },
+        moon: (x, y) => {
+          return x * x + y * y <= 1.25 && (x - 0.45) ** 2 + (y - 0.15) ** 2 >= 0.9;
+        },
+        flower: (x, y) => {
+          const r = Math.hypot(x, y);
+          const a = Math.atan2(y, x);
+          return r <= 0.35 + 0.85 * Math.abs(Math.cos(3 * a));
+        },
+        infinity: (x, y) => {
+          const r2 = x * x + y * y;
+          return r2 * r2 <= 2.1 * (x * x - y * y);
+        },
+        diamond: (x, y) => {
+          return Math.abs(x) + Math.abs(y) <= 1.15;
+        }
+      };
 
-    let flies = [];
-    function buildShape(shapeName) {
-      const isInside = shapes[shapeName] || shapes.heart;
-      const oldFlies = flies;
-      flies = [];
-      let i = 0;
+      // --- Helpers ---
+      function sanitizeHex(val, fallback = '#ff4d6d') {
+        if (!val) return fallback;
+        const clean = val.trim().startsWith('#') ? val.trim() : '#' + val.trim();
+        return /^#[0-9a-fA-F]{6}$/.test(clean) ? clean : fallback;
+      }
 
-      for (let y = 1.5; y > -1.5; y -= 0.14) {
-        for (let x = -1.5; x < 1.5; x += 0.07) {
-          if (isInside(x, y)) {
-            const prev = oldFlies[i++];
-            flies.push({
-              // Start from old firefly position so it morphs smoothly
-              x: prev ? prev.x : Math.random() * w,
-              y: prev ? prev.y : Math.random() * h,
-              tx: w / 2 + x * scale,
-              ty: h / 2 - y * scale,
-              phase: Math.random() * 6.28,
-              speed: 0.02 + Math.random() * 0.02
-            });
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255
+        };
+      }
+
+      // --- Application State (Read from URL Query Params) ---
+      const urlParams = new URLSearchParams(window.location.search);
+      const state = {
+        top: urlParams.get('top') ?? 'I am Happy for you!',
+        bot: urlParams.get('bot') ?? 'Congratulations!',
+        shape: SHAPES[urlParams.get('shape')] ? urlParams.get('shape') : 'heart',
+        sym: (urlParams.get('sym') || '♥').slice(0, 2),
+        color: sanitizeHex(urlParams.get('color'), '#ff4d6d')
+      };
+
+      let rgb = hexToRgb(state.color);
+
+      // --- Viewport & Canvas State ---
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let scale = Math.min(width, height) * 0.22;
+
+      // --- Entities ---
+      let flies = [];
+      let dust = [];
+      let shockwaves = [];
+      const pointer = { x: -9999, y: -9999, active: false };
+      let time = 0;
+
+      /**
+       * Update DOM text & neon text-shadow to match active state
+       */
+      function applyTextAndTheme() {
+        topMsgEl.textContent = state.top;
+        botMsgEl.textContent = state.bot;
+        rgb = hexToRgb(state.color);
+
+        const glow = `0 0 12px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.75), 0 0 28px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35)`;
+        topMsgEl.style.textShadow = glow;
+        botMsgEl.style.textShadow = glow;
+        applyBtn.style.background = state.color;
+      }
+
+      /**
+       * Initialize 40 ambient background dust particles
+       */
+      function initDust() {
+        dust = [];
+        for (let i = 0; i < 40; i++) {
+          dust.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.25,
+            vy: (Math.random() - 0.5) * 0.25 - 0.08,
+            radius: 0.7 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2,
+            twinkleSpeed: 0.4 + Math.random() * 1.2
+          });
+        }
+      }
+
+      /**
+       * Generate or morph fireflies into the selected mathematical shape
+       */
+      function buildShape(shapeName, preservePositions = true) {
+        const isInside = SHAPES[shapeName] || SHAPES.heart;
+        const oldFlies = flies;
+        const nextFlies = [];
+
+        const isMobile = width < 640;
+        const yStep = isMobile ? 0.15 : 0.135;
+        const xStep = isMobile ? 0.08 : 0.07;
+
+        let idx = 0;
+        for (let y = 1.5; y > -1.5; y -= yStep) {
+          for (let x = -1.5; x < 1.5; x += xStep) {
+            if (isInside(x, y)) {
+              const prev = preservePositions ? oldFlies[idx] : null;
+              idx++;
+              nextFlies.push({
+                // Normalized shape coords for smooth auto-resize
+                nx: x,
+                ny: y,
+                // Current screen coords
+                x: prev ? prev.x : Math.random() * width,
+                y: prev ? prev.y : Math.random() * height,
+                // Target screen coords
+                tx: width / 2 + x * scale,
+                ty: height / 2 - y * scale,
+                // Velocity for shockwaves
+                vx: prev ? prev.vx : 0,
+                vy: prev ? prev.vy : 0,
+                phase: prev ? prev.phase : Math.random() * Math.PI * 2,
+                speed: 0.025 + Math.random() * 0.025
+              });
+            }
+          }
+        }
+        flies = nextFlies;
+      }
+
+      /**
+       * Handle High-DPI Retina scaling & auto-resize on window resize / rotation
+       */
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        scale = Math.min(width, height) * 0.23;
+
+        // Smoothly update target positions of existing fireflies
+        for (let i = 0; i < flies.length; i++) {
+          const f = flies[i];
+          f.tx = width / 2 + f.nx * scale;
+          f.ty = height / 2 - f.ny * scale;
+        }
+
+        // Keep ambient dust within bounds
+        for (let i = 0; i < dust.length; i++) {
+          if (dust[i].x > width) dust[i].x = Math.random() * width;
+          if (dust[i].y > height) dust[i].y = Math.random() * height;
+        }
+      }
+
+      /**
+       * Trigger radial shockwave burst at (x, y)
+       */
+      function triggerShockwave(x, y) {
+        shockwaves.push({
+          x,
+          y,
+          radius: 8,
+          maxRadius: Math.min(width, height) * 0.32,
+          alpha: 0.65
+        });
+
+        const blastRadius = Math.max(150, scale * 1.15);
+        for (let i = 0; i < flies.length; i++) {
+          const f = flies[i];
+          const dx = f.x - x;
+          const dy = f.y - y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.1 && dist < blastRadius) {
+            const force = (1 - dist / blastRadius) * 14;
+            f.vx += (dx / dist) * force;
+            f.vy += (dy / dist) * force;
           }
         }
       }
-    }
 
-    buildShape(currentShape);
+      /**
+       * Main 60fps Animation Loop
+       */
+      function loop() {
+        // Subtle motion trail clear
+        ctx.fillStyle = 'rgba(8, 8, 12, 0.24)';
+        ctx.fillRect(0, 0, width, height);
 
-    // Popup controls
-    const modal = document.getElementById("modal");
-    const topEl = document.getElementById("top");
-    const botEl = document.getElementById("bot");
-    const inTop = document.getElementById("inTop");
-    const inBot = document.getElementById("inBot");
-    const inShape = document.getElementById("inShape");
-    const inSym = document.getElementById("inSym");
-    const inColor = document.getElementById("inColor");
+        time += 0.03;
 
-    document.getElementById("openBtn").onclick = () => {
-      inTop.value = topEl.textContent;
-      inBot.value = botEl.textContent;
-      inShape.value = currentShape;
-      inSym.value = currentSym;
-      inColor.value = currentColor;
-      modal.classList.add("show");
-    };
+        // 1. Render Ambient Background Dust
+        ctx.shadowBlur = 0;
+        for (let i = 0; i < dust.length; i++) {
+          const d = dust[i];
+          d.x += d.vx;
+          d.y += d.vy;
 
-    document.getElementById("closeBtn").onclick = () => modal.classList.remove("show");
+          if (d.x < -5) d.x = width + 5;
+          if (d.x > width + 5) d.x = -5;
+          if (d.y < -5) d.y = height + 5;
+          if (d.y > height + 5) d.y = -5;
 
-    document.getElementById("applyBtn").onclick = () => {
-      topEl.textContent = inTop.value.trim();
-      botEl.textContent = inBot.value.trim();
-      currentSym = inSym.value.trim() || "♥";
-      currentColor = inColor.value;
-      rgb = colors[currentColor] || colors.pink;
+          const twinkle = 0.12 + 0.32 * Math.abs(Math.sin(time * d.twinkleSpeed + d.phase));
+          ctx.fillStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${twinkle})`;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
-      if (inShape.value !== currentShape) {
-        currentShape = inShape.value;
-        buildShape(currentShape);
+        // 2. Render Expanding Shockwave Rings
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.radius += (sw.maxRadius - sw.radius) * 0.12 + 2.5;
+          sw.alpha *= 0.91;
+
+          if (sw.alpha < 0.02) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+
+          ctx.strokeStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${sw.alpha})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 3. Render Glowing Firefly Symbols
+        const fontSize = Math.max(12, Math.min(17, scale * 0.09));
+        ctx.font = `600 ${fontSize.toFixed(1)}px "Outfit", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.85)`;
+        ctx.shadowBlur = 10;
+
+        for (let i = 0; i < flies.length; i++) {
+          const f = flies[i];
+
+          // Apply shockwave velocity with smooth decay
+          f.x += f.vx;
+          f.y += f.vy;
+          f.vx *= 0.88;
+          f.vy *= 0.88;
+
+          // Ease toward target + organic firefly drift
+          const driftX = Math.sin(time + f.phase) * 5;
+          const driftY = Math.cos(time * 0.8 + f.phase) * 5;
+          f.x += (f.tx + driftX - f.x) * f.speed;
+          f.y += (f.ty + driftY - f.y) * f.speed;
+
+          // Gentle scatter away from active mouse/touch
+          if (pointer.active) {
+            const mx = f.x - pointer.x;
+            const my = f.y - pointer.y;
+            const dist = Math.hypot(mx, my);
+            if (dist > 0.1 && dist < 80) {
+              const push = (1 - dist / 80) * 5.5;
+              f.x += (mx / dist) * push;
+              f.y += (my / dist) * push;
+            }
+          }
+
+          // Twinkle opacity
+          const alpha = 0.4 + 0.6 * Math.abs(Math.sin(time + f.phase));
+          ctx.fillStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+          ctx.fillText(state.sym, f.x, f.y);
+        }
+
+        ctx.shadowBlur = 0;
+        requestAnimationFrame(loop);
       }
-      modal.classList.remove("show");
-    };
 
-    let t = 0;
-    function loop() {
-      ctx.fillStyle = "rgba(10, 10, 15, 0.25)";
-      ctx.fillRect(0, 0, w, h);
-      ctx.font = "14px monospace";
-      t += 0.03;
-
-      for (const f of flies) {
-        f.x += (f.tx + Math.sin(t + f.phase) * 5 - f.x) * f.speed;
-        f.y += (f.ty + Math.cos(t * 0.8 + f.phase) * 5 - f.y) * f.speed;
-
-        const mx = f.x - pointer.x, my = f.y - pointer.y, dist = Math.hypot(mx, my);
-        if (dist > 0 && dist < 70) { f.x += (mx / dist) * 4; f.y += (my / dist) * 4; }
-
-        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(t + f.phase));
-        ctx.fillStyle = `rgba(${rgb}, ${alpha})`;
-        ctx.fillText(currentSym, f.x, f.y);
+      // --- Modal Controls ---
+      function syncModalInputs() {
+        inTop.value = state.top;
+        inBot.value = state.bot;
+        inShape.value = state.shape;
+        inSym.value = state.sym;
+        inColor.value = state.color;
+        applyBtn.style.background = state.color;
+        copyBtn.textContent = 'Copy Link';
       }
-      requestAnimationFrame(loop);
-    }
-    loop();
+
+      function openModal() {
+        syncModalInputs();
+        modalBackdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+      }
+
+      openBtn.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      closeXBtn.addEventListener('click', closeModal);
+
+      // Close on backdrop click
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      // Close on Escape key
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) {
+          closeModal();
+        }
+      });
+
+      // One-Click Preset buttons
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          inTop.value = p.top;
+          inBot.value = p.bot;
+          inShape.value = p.shape;
+          inSym.value = p.sym;
+          inColor.value = p.color;
+          applyBtn.style.background = p.color;
+        });
+      });
+
+      // Quick-pick symbol buttons
+      document.querySelectorAll('.sym-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          inSym.value = btn.dataset.sym;
+        });
+      });
+
+      // Color swatch buttons
+      document.querySelectorAll('.color-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          inColor.value = btn.dataset.color;
+          applyBtn.style.background = btn.dataset.color;
+        });
+      });
+
+      inColor.addEventListener('input', () => {
+        applyBtn.style.background = inColor.value;
+      });
+
+      // Apply changes in-place without reloading
+      applyBtn.addEventListener('click', () => {
+        state.top = inTop.value.trim();
+        state.bot = inBot.value.trim();
+        state.sym = inSym.value.trim().slice(0, 2) || '♥';
+        state.color = sanitizeHex(inColor.value, '#ff4d6d');
+
+        applyTextAndTheme();
+
+        if (inShape.value !== state.shape) {
+          state.shape = inShape.value;
+          buildShape(state.shape, true);
+        }
+
+        closeModal();
+      });
+
+      // Copy shareable link (iFrame-safe fallback using execCommand)
+      copyBtn.addEventListener('click', () => {
+        const q = new URLSearchParams({
+          top: inTop.value.trim(),
+          bot: inBot.value.trim(),
+          shape: inShape.value,
+          sym: inSym.value.trim().slice(0, 2) || '♥',
+          color: sanitizeHex(inColor.value, '#ff4d6d')
+        });
+        const shareUrl = `${window.location.origin}${window.location.pathname}?${q.toString()}`;
+
+        const textarea = document.createElement('textarea');
+        textarea.value = shareUrl;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          copyBtn.textContent = 'Copied!';
+        } catch (err) {
+          copyBtn.textContent = 'Copy Failed';
+        }
+        document.body.removeChild(textarea);
+
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy Link';
+        }, 2000);
+      });
+
+      // --- Canvas Pointer & Shockwave Events ---
+      canvas.addEventListener('mousemove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        pointer.active = false;
+      });
+
+      canvas.addEventListener('mousedown', (e) => {
+        triggerShockwave(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          const t = e.touches[0];
+          pointer.x = t.clientX;
+          pointer.y = t.clientY;
+          pointer.active = true;
+          triggerShockwave(t.clientX, t.clientY);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) {
+          const t = e.touches[0];
+          pointer.x = t.clientX;
+          pointer.y = t.clientY;
+          pointer.active = true;
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', () => {
+        pointer.active = false;
+      });
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+
+      // --- Boot on Window Load ---
+      window.onload = function () {
+        applyTextAndTheme();
+        resize();
+        initDust();
+        buildShape(state.shape, false);
+        requestAnimationFrame(loop);
+      };
+    })();
   </script>
 </body>
 </html>
