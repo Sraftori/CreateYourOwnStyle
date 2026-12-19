@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Congratulations</title>
+  <style>
+    body { margin: 0; background: #0a0a0f; overflow: hidden; font-family: monospace; color: #fff; }
+    canvas { display: block; }
+    .msg { position: fixed; width: 100%; text-align: center; font-size: 18px; letter-spacing: 2px; opacity: 0; animation: fade 2s forwards; padding: 0 12px; box-sizing: border-box; }
+    #top { top: 8%; }
+    #bot { bottom: 10%; animation-delay: 1.5s; }
+    @keyframes fade { to { opacity: 0.9; } }
+
+    #openBtn {
+      position: fixed; bottom: 16px; right: 16px;
+      background: rgba(255, 255, 255, 0.08); color: #ccc;
+      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px;
+      padding: 8px 12px; font-family: monospace; font-size: 12px; cursor: pointer;
+    }
+    #openBtn:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+    #modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      justify-content: center; align-items: center;
+    }
+    #modal.show { display: flex; }
+    .box {
+      background: #14141c; border: 1px solid #2c2c3a; border-radius: 10px;
+      padding: 20px; width: 290px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .box h3 { margin: 0 0 4px; font-size: 15px; }
+    .box label { font-size: 12px; color: #aaa; display: flex; flex-direction: column; gap: 4px; }
+    .box input, .box select {
+      background: #0a0a0f; color: #fff; border: 1px solid #333;
+      border-radius: 5px; padding: 8px; font-family: monospace;
+    }
+    .actions { display: flex; gap: 8px; margin-top: 6px; }
+    .actions button {
+      flex: 1; padding: 8px; border: none; border-radius: 5px;
+      font-family: monospace; cursor: pointer; font-weight: bold;
+    }
+    #applyBtn { background: #ff4d6d; color: #fff; }
+    #closeBtn { background: #2c2c3a; color: #ccc; }
+  </style>
+</head>
+<body>
+  <div id="top" class="msg">I am Happy for you!</div>
+  <canvas id="c"></canvas>
+  <div id="bot" class="msg">Congratulations!</div>
+
+  <button id="openBtn">Customize</button>
+
+  <div id="modal">
+    <div class="box">
+      <h3>Customize</h3>
+      <label>Top Message <input id="inTop" maxlength="50" /></label>
+      <label>Bottom Message <input id="inBot" maxlength="50" /></label>
+      <label>Shape
+        <select id="inShape">
+          <option value="heart">Heart</option>
+          <option value="star">Star</option>
+          <option value="moon">Crescent Moon</option>
+          <option value="flower">Flower</option>
+          <option value="infinity">Infinity</option>
+          <option value="diamond">Diamond</option>
+        </select>
+      </label>
+      <label>Symbol <input id="inSym" maxlength="2" /></label>
+      <label>Color
+        <select id="inColor">
+          <option value="pink">Pink / Red</option>
+          <option value="gold">Gold</option>
+          <option value="cyan">Cyan</option>
+          <option value="green">Green</option>
+          <option value="purple">Purple</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button id="applyBtn">Apply</button>
+        <button id="closeBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const colors = {
+      pink: "255, 77, 109",
+      gold: "255, 210, 100",
+      cyan: "0, 229, 255",
+      green: "74, 222, 128",
+      purple: "192, 132, 252"
+    };
+
+    const shapes = {
+      heart: (x, y) => {
+        const a = x * x + y * y - 1;
+        return a * a * a - x * x * y * y * y <= 0;
+      },
+      star: (x, y) => {
+        const r = Math.hypot(x, y), a = Math.atan2(y, x);
+        return r <= 0.8 + 0.45 * Math.cos(5 * (a - Math.PI / 2));
+      },
+      moon: (x, y) => x * x + y * y <= 1.25 && (x - 0.45) ** 2 + (y - 0.15) ** 2 >= 0.9,
+      flower: (x, y) => {
+        const r = Math.hypot(x, y), a = Math.atan2(y, x);
+        return r <= 0.35 + 0.85 * Math.abs(Math.cos(3 * a));
+      },
+      infinity: (x, y) => {
+        const r2 = x * x + y * y;
+        return r2 * r2 <= 2.1 * (x * x - y * y);
+      },
+      diamond: (x, y) => Math.abs(x) + Math.abs(y) <= 1.15
+    };
+
+    // Current state
+    let currentShape = "heart";
+    let currentSym = "♥";
+    let currentColor = "pink";
+    let rgb = colors[currentColor];
+
+    const c = document.getElementById("c"), ctx = c.getContext("2d");
+    const w = c.width = innerWidth, h = c.height = innerHeight;
+    const scale = Math.min(w, h) * 0.22;
+    const pointer = { x: -999, y: -999 };
+    onmousemove = e => { pointer.x = e.clientX; pointer.y = e.clientY; };
+    ontouchmove = e => { pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; };
+
+    let flies = [];
+    function buildShape(shapeName) {
+      const isInside = shapes[shapeName] || shapes.heart;
+      const oldFlies = flies;
+      flies = [];
+      let i = 0;
+
+      for (let y = 1.5; y > -1.5; y -= 0.14) {
+        for (let x = -1.5; x < 1.5; x += 0.07) {
+          if (isInside(x, y)) {
+            const prev = oldFlies[i++];
+            flies.push({
+              // Start from old firefly position so it morphs smoothly
+              x: prev ? prev.x : Math.random() * w,
+              y: prev ? prev.y : Math.random() * h,
+              tx: w / 2 + x * scale,
+              ty: h / 2 - y * scale,
+              phase: Math.random() * 6.28,
+              speed: 0.02 + Math.random() * 0.02
+            });
+          }
+        }
+      }
+    }
+
+    buildShape(currentShape);
+
+    // Popup controls
+    const modal = document.getElementById("modal");
+    const topEl = document.getElementById("top");
+    const botEl = document.getElementById("bot");
+    const inTop = document.getElementById("inTop");
+    const inBot = document.getElementById("inBot");
+    const inShape = document.getElementById("inShape");
+    const inSym = document.getElementById("inSym");
+    const inColor = document.getElementById("inColor");
+
+    document.getElementById("openBtn").onclick = () => {
+      inTop.value = topEl.textContent;
+      inBot.value = botEl.textContent;
+      inShape.value = currentShape;
+      inSym.value = currentSym;
+      inColor.value = currentColor;
+      modal.classList.add("show");
+    };
+
+    document.getElementById("closeBtn").onclick = () => modal.classList.remove("show");
+
+    document.getElementById("applyBtn").onclick = () => {
+      topEl.textContent = inTop.value.trim();
+      botEl.textContent = inBot.value.trim();
+      currentSym = inSym.value.trim() || "♥";
+      currentColor = inColor.value;
+      rgb = colors[currentColor] || colors.pink;
+
+      if (inShape.value !== currentShape) {
+        currentShape = inShape.value;
+        buildShape(currentShape);
+      }
+      modal.classList.remove("show");
+    };
+
+    let t = 0;
+    function loop() {
+      ctx.fillStyle = "rgba(10, 10, 15, 0.25)";
+      ctx.fillRect(0, 0, w, h);
+      ctx.font = "14px monospace";
+      t += 0.03;
+
+      for (const f of flies) {
+        f.x += (f.tx + Math.sin(t + f.phase) * 5 - f.x) * f.speed;
+        f.y += (f.ty + Math.cos(t * 0.8 + f.phase) * 5 - f.y) * f.speed;
+
+        const mx = f.x - pointer.x, my = f.y - pointer.y, dist = Math.hypot(mx, my);
+        if (dist > 0 && dist < 70) { f.x += (mx / dist) * 4; f.y += (my / dist) * 4; }
+
+        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(t + f.phase));
+        ctx.fillStyle = `rgba(${rgb}, ${alpha})`;
+        ctx.fillText(currentSym, f.x, f.y);
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
