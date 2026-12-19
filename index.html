@@ -368,10 +368,15 @@
           return a * a * a - x * x * y * y * y <= 0;
         },
         star: (x, y) => {
-          const r = Math.hypot(x, y);
-          const a = Math.atan2(y, x);
-          return r <= 0.8 + 0.45 * Math.cos(5 * (a - Math.PI / 2));
-        },
+  const r = Math.hypot(x, y);
+  const a = Math.atan2(y, x);
+  const half = Math.PI / 5;
+  let t = ((a - Math.PI / 2) % (2 * half) + 2 * half) % (2 * half);
+  if (t > half) t = 2 * half - t;
+  const R = 1.35, rIn = 0.55;
+  const edge = (R * rIn * Math.sin(half)) / (rIn * Math.sin(half - t) + R * Math.sin(t));
+  return r <= edge;
+},
         moon: (x, y) => {
           return x * x + y * y <= 1.25 && (x - 0.45) ** 2 + (y - 0.15) ** 2 >= 0.9;
         },
